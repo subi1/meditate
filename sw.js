@@ -1,17 +1,18 @@
 const CACHE_NAME = 'meditate-v1';
+const BASE = '/meditate/';
 const ASSETS = [
-    '/',
-    '/index.html',
-    '/manifest.json',
-    '/icons/icon.svg',
-    '/icons/icon-72.png',
-    '/icons/icon-96.png',
-    '/icons/icon-128.png',
-    '/icons/icon-144.png',
-    '/icons/icon-152.png',
-    '/icons/icon-192.png',
-    '/icons/icon-384.png',
-    '/icons/icon-512.png'
+    BASE,
+    BASE + 'index.html',
+    BASE + 'manifest.json',
+    BASE + 'icons/icon.svg',
+    BASE + 'icons/icon-72.png',
+    BASE + 'icons/icon-96.png',
+    BASE + 'icons/icon-128.png',
+    BASE + 'icons/icon-144.png',
+    BASE + 'icons/icon-152.png',
+    BASE + 'icons/icon-192.png',
+    BASE + 'icons/icon-384.png',
+    BASE + 'icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,6 +36,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+
+    const url = new URL(event.request.url);
+    // Only handle requests under our base path
+    if (!url.pathname.startsWith(BASE)) return;
 
     event.respondWith(
         caches.match(event.request)
