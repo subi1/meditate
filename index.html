@@ -1795,7 +1795,7 @@
                         </div>
                         <div class="session-list">
                             ${sessions.map(s => `
-                                <button class="session-card" data-session="${s.id}" data-category="${cat}" aria-label="${s.title}, ${formatDuration(s.duration)}, by ${s.teacher}">
+                                <div class="session-card" data-session="${s.id}" data-category="${cat}" tabindex="0" role="button" aria-label="${s.title}, ${formatDuration(s.duration)}, by ${s.teacher}">
                                     <div class="session-icon" style="background:${s.color};">
                                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICON_PATHS[s.icon] || ''}</svg>
                                     </div>
@@ -1806,10 +1806,10 @@
                                             <span>${s.teacher}</span>
                                         </div>
                                     </div>
-                                    <button class="play-btn" aria-label="Play ${s.title}">
+                                    <button class="play-btn" aria-label="Play ${s.title}" tabindex="-1">
                                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>
                                     </button>
-                                </button>
+                                </div>
                             `).join('')}
                         </div>
                     </div>
@@ -1818,14 +1818,21 @@
 
             // Add click listeners
             els.guidedCategories.querySelectorAll('.session-card').forEach(card => {
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('.play-btn')) return;
-                    playGuided(card.dataset.session, card.dataset.category);
+                const playBtn = card.querySelector('.play-btn');
+                const handler = () => playGuided(card.dataset.session, card.dataset.category);
+                card.addEventListener('click', handler);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handler();
+                    }
                 });
-                card.querySelector('.play-btn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    playGuided(card.dataset.session, card.dataset.category);
-                });
+                if (playBtn) {
+                    playBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handler();
+                    });
+                }
             });
         }
 
