@@ -1030,6 +1030,7 @@
                     <div class="player-icon" id="playerIcon"></div>
                     <div class="player-title" id="playerTitle">Session</div>
                     <div class="player-meta" id="playerMeta">Guided Meditation</div>
+                    <button class="close-btn" id="playerCloseBtn" aria-label="Close player"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button>
                 </div>
                 <div class="player-progress" id="playerProgress" role="slider" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" tabindex="0">
                     <div class="player-progress-fill" id="playerProgressFill"></div>
@@ -1272,6 +1273,7 @@
             settingsBtn: document.getElementById('settingsBtn'),
             settingsCloseBtn: document.getElementById('settingsCloseBtn'),
             playerModal: document.getElementById('playerModal'),
+            playerCloseBtn: document.getElementById('playerCloseBtn'),
             playerIcon: document.getElementById('playerIcon'),
             playerTitle: document.getElementById('playerTitle'),
             playerMeta: document.getElementById('playerMeta'),
@@ -2421,6 +2423,15 @@
             els.playerPlayPause.addEventListener('click', toggleGuidedPlay);
             els.playerRewind.addEventListener('click', rewindGuided);
             els.playerForward.addEventListener('click', forwardGuided);
+            els.playerCloseBtn.addEventListener('click', () => {
+                closeModal(els.playerModal);
+                if (guidedAudio) {
+                    clearInterval(guidedAudio.interval);
+                    guidedAudio = null;
+                    guidedPlaying = false;
+                }
+                stopSound();
+            });
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
