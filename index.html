@@ -2417,13 +2417,15 @@
                     if (state.breathPattern === 'custom') setBreathPattern('custom');
                 });
             });
-            els.customPatternCloseBtn.addEventListener('click', () => closeModal(els.customPatternModal));
+            const closeCustom = () => closeModal(els.customPatternModal);
+            els.customPatternCloseBtn.addEventListener('click', closeCustom);
+            els.customPatternCloseBtn.addEventListener('touchend', (e) => { e.preventDefault(); closeCustom(); }, { passive: false });
 
             // Player
             els.playerPlayPause.addEventListener('click', toggleGuidedPlay);
             els.playerRewind.addEventListener('click', rewindGuided);
             els.playerForward.addEventListener('click', forwardGuided);
-            els.playerCloseBtn.addEventListener('click', () => {
+            const closePlayer = () => {
                 closeModal(els.playerModal);
                 if (guidedAudio) {
                     clearInterval(guidedAudio.interval);
@@ -2431,11 +2433,16 @@
                     guidedPlaying = false;
                 }
                 stopSound();
+            };
+            els.playerCloseBtn.addEventListener('click', closePlayer);
+            els.playerCloseBtn.addEventListener('touchend', (e) => { e.preventDefault(); closePlayer(); }, { passive: false });
+                }
+                stopSound();
             });
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
-            els.testSoundBtn.addEventListener('click', async () => {
+            const playTestSound = async () => {
                 const ctx = getAudioContext();
                 if (ctx.state === 'suspended') await ctx.resume();
                 // iOS Safari: play silent buffer to unlock
@@ -2446,8 +2453,12 @@
                 source.start(0);
                 source.stop(0);
                 await playSound('bowl', 0.5);
-            });
-            els.settingsCloseBtn.addEventListener('click', () => closeModal(els.settingsModal));
+            };
+            els.testSoundBtn.addEventListener('click', playTestSound);
+            els.testSoundBtn.addEventListener('touchend', async (e) => { e.preventDefault(); await playTestSound(); }, { passive: false });
+            const closeSettings = () => closeModal(els.settingsModal);
+            els.settingsCloseBtn.addEventListener('click', closeSettings);
+            els.settingsCloseBtn.addEventListener('touchend', (e) => { e.preventDefault(); closeSettings(); }, { passive: false });
             els.settingsModal.addEventListener('click', e => { if (e.target === els.settingsModal) closeModal(els.settingsModal); });
 
             // Sliders
@@ -2478,7 +2489,9 @@
             });
 
             // Completion
-            els.completionCloseBtn.addEventListener('click', () => closeModal(els.completionModal));
+            const closeCompletion = () => closeModal(els.completionModal);
+            els.completionCloseBtn.addEventListener('click', closeCompletion);
+            els.completionCloseBtn.addEventListener('touchend', (e) => { e.preventDefault(); closeCompletion(); }, { passive: false });
 
             // Keyboard
             document.addEventListener('keydown', e => {
@@ -2529,11 +2542,18 @@
 
             // Resume audio context on first user interaction (required by browsers)
             let audioResumed = false;
-            const resumeAudio = () => {
+            const resumeAudio = async () => {
                 if (audioResumed) return;
                 audioResumed = true;
                 const ctx = getAudioContext();
-                if (ctx.state === 'suspended') ctx.resume();
+                if (ctx.state === 'suspended') await ctx.resume();
+                // Play silent buffer to fully unlock
+                const buffer = ctx.createBuffer(1, 1, 22050);
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                source.connect(ctx.destination);
+                source.start(0);
+                source.stop(0);
                 document.removeEventListener('click', resumeAudio);
                 document.removeEventListener('touchstart', resumeAudio);
             };
