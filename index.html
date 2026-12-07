@@ -1103,6 +1103,7 @@
         // ============ DATA ============
         const SOUNDS = [
             { id: 'none', name: 'Silence', icon: 'volume-x', color: 'var(--fg-muted)' },
+            { id: 'peaceful', name: 'Peaceful', icon: 'sparkles', color: 'var(--purple)' },
             { id: 'rain', name: 'Rain', icon: 'cloud-rain', color: 'var(--accent)' },
             { id: 'ocean', name: 'Ocean', icon: 'waves', color: 'var(--accent)' },
             { id: 'forest', name: 'Forest', icon: 'tree-pine', color: 'var(--green)' },
@@ -1566,14 +1567,93 @@
                     bnSource.start();
                     state.soundLoop = { source: bnSource, gain: bnGain };
                     break;
+                case 'peaceful':
+                    // Gentle ambient pad - slow evolving synth chords
+                    const peaceOsc1 = ctx.createOscillator();
+                    const peaceOsc2 = ctx.createOscillator();
+                    const peaceOsc3 = ctx.createOscillator();
+                    const peaceGain = ctx.createGain();
+                    const peaceFilter = ctx.createBiquadFilter();
+
+                    peaceOsc1.type = 'sine';
+                    peaceOsc2.type = 'sine';
+                    peaceOsc3.type = 'triangle';
+                    peaceOsc1.frequency.value = 130.81; // C3
+                    peaceOsc2.frequency.value = 164.81; // E3
+                    peaceOsc3.frequency.value = 196.00; // G3
+
+                    peaceFilter.type = 'lowpass';
+                    peaceFilter.frequency.value = 800;
+                    peaceFilter.Q.value = 1;
+
+                    // Slow LFO for subtle movement
+                    const peaceLFO1 = ctx.createOscillator();
+                    const peaceLFO2 = ctx.createOscillator();
+                    peaceLFO1.type = 'sine';
+                    peaceLFO2.type = 'sine';
+                    peaceLFO1.frequency.value = 0.03;
+                    peaceLFO2.frequency.value = 0.05;
+                    const peaceLFOGain1 = ctx.createGain();
+                    const peaceLFOGain2 = ctx.createGain();
+                    peaceLFOGain1.gain.value = 50;
+                    peaceLFOGain2.gain.value = 30;
+                    peaceLFO1.connect(peaceLFOGain1);
+                    peaceLFO2.connect(peaceLFOGain2);
+                    peaceLFOGain1.connect(peaceOsc1.frequency);
+                    peaceLFOGain2.connect(peaceOsc2.frequency);
+                    peaceLFO1.start();
+                    peaceLFO2.start();
+
+                    // Slow filter sweep
+                    const peaceFilterLFO = ctx.createOscillator();
+                    peaceFilterLFO.type = 'sine';
+                    peaceFilterLFO.frequency.value = 0.02;
+                    const peaceFilterLFOGain = ctx.createGain();
+                    peaceFilterLFOGain.gain.value = 400;
+                    peaceFilterLFO.connect(peaceFilterLFOGain);
+                    peaceFilterLFOGain.connect(peaceFilter.frequency);
+                    peaceFilterLFO.start();
+
+                    peaceOsc1.connect(peaceGain);
+                    peaceOsc2.connect(peaceGain);
+                    peaceOsc3.connect(peaceGain);
+                    peaceGain.connect(peaceFilter);
+                    peaceFilter.connect(state.soundGain);
+
+                    peaceGain.gain.setValueAtTime(0, ctx.currentTime);
+                    peaceGain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 10);
+
+                    peaceOsc1.start();
+                    peaceOsc2.start();
+                    peaceOsc3.start();
+
+                    state.soundLoop = { 
+                        osc: [peaceOsc1, peaceOsc2, peaceOsc3], 
+                        lfo: [peaceLFO1, peaceLFO2, peaceFilterLFO],
+                        gain: peaceGain,
+                        filter: peaceFilter
+                    };
+                    break;
             }
         }
 
         function stopSound() {
             if (state.soundLoop) {
                 if (state.soundLoop.source) state.soundLoop.source.stop().catch(()=>{});
-                if (state.soundLoop.osc) state.soundLoop.osc.stop().catch(()=>{});
-                if (state.soundLoop.lfo) state.soundLoop.lfo.stop().catch(()=>{});
+                if (state.soundLoop.osc) {
+                    if (Array.isArray(state.soundLoop.osc)) {
+                        state.soundLoop.osc.forEach(o => o.stop().catch(()=>{}));
+                    } else {
+                        state.soundLoop.osc.stop().catch(()=>{});
+                    }
+                }
+                if (state.soundLoop.lfo) {
+                    if (Array.isArray(state.soundLoop.lfo)) {
+                        state.soundLoop.lfo.forEach(l => l.stop().catch(()=>{}));
+                    } else {
+                        state.soundLoop.lfo.stop().catch(()=>{});
+                    }
+                }
                 state.soundLoop = null;
             }
             state.currentSound = null;
