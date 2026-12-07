@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meditate-v7';
+const CACHE_NAME = 'meditate-v8';
 const BASE = '/meditate/';
 const ASSETS = [
     BASE,
