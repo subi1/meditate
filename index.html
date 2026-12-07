@@ -2344,10 +2344,17 @@
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
-            els.testSoundBtn.addEventListener('click', () => {
+            els.testSoundBtn.addEventListener('click', async () => {
                 const ctx = getAudioContext();
-                if (ctx.state === 'suspended') ctx.resume();
-                playSound('bowl', 0.5);
+                if (ctx.state === 'suspended') await ctx.resume();
+                // iOS Safari: play silent buffer to unlock
+                const buffer = ctx.createBuffer(1, 1, 22050);
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                source.connect(ctx.destination);
+                source.start(0);
+                source.stop(0);
+                await playSound('bowl', 0.5);
             });
             els.settingsCloseBtn.addEventListener('click', () => closeModal(els.settingsModal));
             els.settingsModal.addEventListener('click', e => { if (e.target === els.settingsModal) closeModal(els.settingsModal); });
