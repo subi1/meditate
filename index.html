@@ -2567,43 +2567,16 @@
                 const reg = await navigator.serviceWorker.register('sw.js', { scope: '/meditate/' });
                 console.log('SW registered:', reg.scope);
 
-                // Check for updates on load
-                reg.update();
-
-                // Listen for new SW waiting - only reload if there was a previous controller
-                let refreshing = false;
+                // Simple update check - only reload if there was a previous controller
                 let hadController = !!navigator.serviceWorker.controller;
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (refreshing) return;
                     if (!hadController) {
                         hadController = true;
                         return; // First load, don't reload
                     }
-                    refreshing = true;
                     console.log('New SW activated, reloading...');
                     window.location.reload();
                 });
-
-                // Handle waiting SW
-                const handleWaiting = (worker) => {
-                    console.log('New SW waiting, skipping wait...');
-                    worker.postMessage({ type: 'SKIP_WAITING' });
-                };
-
-                if (reg.waiting) handleWaiting(reg.waiting);
-                reg.addEventListener('updatefound', () => {
-                    const newWorker = reg.installing;
-                    if (newWorker) {
-                        newWorker.addEventListener('statechange', () => {
-                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                handleWaiting(newWorker);
-                            }
-                        });
-                    }
-                });
-
-                // Periodic update check
-                setInterval(() => reg.update(), 60000);
 
             } catch (e) { console.warn('SW registration failed:', e); }
         }
