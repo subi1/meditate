@@ -2570,10 +2570,15 @@
                 // Check for updates on load
                 reg.update();
 
-                // Listen for new SW waiting
+                // Listen for new SW waiting - only reload if there was a previous controller
                 let refreshing = false;
+                let hadController = !!navigator.serviceWorker.controller;
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
                     if (refreshing) return;
+                    if (!hadController) {
+                        hadController = true;
+                        return; // First load, don't reload
+                    }
                     refreshing = true;
                     console.log('New SW activated, reloading...');
                     window.location.reload();
