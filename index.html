@@ -969,6 +969,13 @@
                     <input type="range" class="slider" id="intervalBellSlider" min="0" max="30" step="1" value="5" aria-label="Interval bell minutes">
                 </div>
                 <div class="setting-group">
+                    <div class="setting-label"><span>Test Sound</span><small>Play a sample to verify audio</small></div>
+                    <button class="control-btn secondary" id="testSoundBtn" style="width:100%;justify-content:center;" aria-label="Test sound">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 10H2v4h4l5 5V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                        Play Test Sound
+                    </button>
+                </div>
+                <div class="setting-group">
                     <div class="setting-label"><span>Prepare Time</span><small id="prepareTimeVal">10 sec</small></div>
                     <input type="range" class="slider" id="prepareTimeSlider" min="0" max="60" step="5" value="10" aria-label="Prepare time seconds">
                 </div>
@@ -2416,6 +2423,19 @@
 
             // iOS standalone detection
             if (window.navigator.standalone === true) document.body.classList.add('standalone');
+
+            // Resume audio context on first user interaction (required by browsers)
+            let audioResumed = false;
+            const resumeAudio = () => {
+                if (audioResumed) return;
+                audioResumed = true;
+                const ctx = getAudioContext();
+                if (ctx.state === 'suspended') ctx.resume();
+                document.removeEventListener('click', resumeAudio);
+                document.removeEventListener('touchstart', resumeAudio);
+            };
+            document.addEventListener('click', resumeAudio);
+            document.addEventListener('touchstart', resumeAudio);
         }
 
         async function registerSW() {
