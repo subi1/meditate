@@ -363,6 +363,68 @@
 
         .control-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.5; }
 
+        .test-sound-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+            color: var(--fg);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .test-sound-btn:hover {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--accent-dim) 0%, var(--accent-dim) 100%);
+            color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(100, 181, 246, 0.15);
+        }
+
+        .test-sound-btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: none;
+        }
+
+        .test-sound-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .test-sound-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            transition: transform 0.3s ease;
+        }
+
+        .test-sound-btn:hover svg {
+            transform: rotate(15deg);
+        }
+
+        .test-sound-btn.playing {
+            background: linear-gradient(135deg, var(--green-dim) 0%, var(--green-dim) 100%);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .test-sound-btn.playing svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
         /* Ambient Sounds */
         .sounds-section {
             width: 100%;
@@ -971,9 +1033,9 @@
                 </div>
                 <div class="setting-group">
                     <div class="setting-label"><span>Test Sound</span><small>Play a sample to verify audio</small></div>
-                    <button class="control-btn secondary" id="testSoundBtn" style="width:100%;justify-content:center;" aria-label="Test sound">
+                    <button class="test-sound-btn" id="testSoundBtn" aria-label="Test sound">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 10H2v4h4l5 5V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                        Play Test Sound
+                        <span>Test Sound</span>
                     </button>
                 </div>
                 <div class="setting-group">
@@ -2441,17 +2503,37 @@
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
+            let testSoundPlaying = false;
             const playTestSound = async () => {
-                const ctx = getAudioContext();
-                if (ctx.state === 'suspended') await ctx.resume();
-                // iOS Safari: play silent buffer to unlock
-                const buffer = ctx.createBuffer(1, 1, 22050);
-                const source = ctx.createBufferSource();
-                source.buffer = buffer;
-                source.connect(ctx.destination);
-                source.start(0);
-                source.stop(0);
-                await playSound('bowl', 0.5);
+                if (testSoundPlaying) return;
+                const btn = els.testSoundBtn;
+                testSoundPlaying = true;
+                btn.classList.add('playing');
+                btn.querySelector('span').textContent = 'Playing...';
+
+                try {
+                    const ctx = getAudioContext();
+                    if (ctx.state === 'suspended') await ctx.resume();
+
+                    // iOS Safari: play silent buffer to unlock
+                    const buffer = ctx.createBuffer(1, 1, 22050);
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(ctx.destination);
+                    source.start(0);
+                    source.stop(0);
+
+                    await playSound('bowl', 0.5);
+
+                    // Wait for sound to finish
+                    await new Promise(r => setTimeout(r, 2500));
+                } catch (e) {
+                    console.warn('Test sound failed:', e);
+                } finally {
+                    testSoundPlaying = false;
+                    btn.classList.remove('playing');
+                    btn.querySelector('span').textContent = 'Test Sound';
+                }
             };
             els.testSoundBtn.addEventListener('click', playTestSound);
             els.testSoundBtn.addEventListener('touchend', async (e) => { e.preventDefault(); await playTestSound(); }, { passive: false });
