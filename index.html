@@ -2436,9 +2436,6 @@
             };
             els.playerCloseBtn.addEventListener('click', closePlayer);
             els.playerCloseBtn.addEventListener('touchend', (e) => { e.preventDefault(); closePlayer(); }, { passive: false });
-                }
-                stopSound();
-            });
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
