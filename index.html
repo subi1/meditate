@@ -2344,6 +2344,11 @@
 
             // Settings
             els.settingsBtn.addEventListener('click', () => openModal(els.settingsModal));
+            els.testSoundBtn.addEventListener('click', () => {
+                const ctx = getAudioContext();
+                if (ctx.state === 'suspended') ctx.resume();
+                playSound('bowl', 0.5);
+            });
             els.settingsCloseBtn.addEventListener('click', () => closeModal(els.settingsModal));
             els.settingsModal.addEventListener('click', e => { if (e.target === els.settingsModal) closeModal(els.settingsModal); });
 
